@@ -1,20 +1,9 @@
-name: Generate Snake
+name: Update profile visuals
 
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  build:name: Update profile visuals
-
-on:
-  schedule:
-    - cron: "0 */6 * * *"   # every 6 hours
-  workflow_dispatch:          # lets you run it by hand from the Actions tab
   push:
     branches: [main]
     paths: ["scripts/**"]
@@ -36,10 +25,7 @@ jobs:
         run: node scripts/generate.mjs
         env:
           GH_USER: ${{ github.repository_owner }}
-          # Optional: add a PROFILE_TOKEN secret (a personal access token) to also count private contributions
           GH_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
-          # SHOW_REPO_NAMES: "false"   # uncomment to hide repo names on the monitor
-          # WEATHER_LOCATION: "Bhubaneswar"   # uncomment to override your profile location
 
       - name: Commit changes
         run: |
@@ -47,20 +33,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/banner.svg assets/profile.svg
           git diff --staged --quiet || (git commit -m "chore: refresh profile visuals" && git push)
-
-    runs-on: ubuntu-latest
-    steps:
-      - uses: Platane/snk@v3
-        with:
-          github_user_name: SoumyaranjanDS
-          outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
-
-      - name: Deploy to output branch
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: output
-          publish_dir: dist
-          force_orphan: true
